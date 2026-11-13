@@ -1,6 +1,6 @@
 /*
     Calimero GUI - A graphical user interface for the Calimero 3 tools
-    Copyright (c) 2006, 2024 B. Malinowsky
+    Copyright (c) 2006, 2026 B. Malinowsky
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -39,6 +39,7 @@ package io.calimero.gui;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.calimero.IndividualAddress;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.widgets.TableColumn;
@@ -85,22 +86,18 @@ class IPConfigTab extends BaseTabLayout
 				}
 
 				@Override
-				protected void onConfigurationReceived(final List<String[]> config)
-				{
+				protected void onConfiguration(final IndividualAddress device, final String friendlyName, final IpConfigProperty property) {
 					Main.asyncExec(() -> {
 						if (list.isDisposed())
 							return;
-						list.setRedraw(false);
-						for (final String[] s : config) {
-							if (s[2].isEmpty())
-								s[2] = "--";
-							final TableItem i = new TableItem(list, SWT.NONE);
-							i.setText(s);
-						}
-						list.setRedraw(true);
-
-						setHeaderInfoPhase("Configuration received from");
+						final var i = new TableItem(list, SWT.NONE);
+						i.setText(new String[] { Integer.toString(property.pid()), property.name(), property.value().orElse("n/a") });
 					});
+				}
+
+				@Override
+				protected void onCompletion(final Exception thrown, final boolean canceled) {
+					Main.asyncExec(() -> setHeaderInfoPhase("Configuration received from"));
 				}
 			};
 			Executor.execute(config);
