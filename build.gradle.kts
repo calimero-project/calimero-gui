@@ -245,7 +245,6 @@ graalvmNative {
 				"--initialize-at-build-time",
 				"-march=native",
 				"-Os",
-				"--no-fallback",
 				"--exact-reachability-metadata",
 				"-H:+ReportExceptionStackTraces",
 				"-H:+UnlockExperimentalVMOptions",
