@@ -793,34 +793,35 @@ class PropertyEditorTab extends BaseTabLayout
 			final TableItem item = table.getItem(index);
 			final Rectangle rect = item.getBounds(Columns.Values.ordinal());
 			if (item.getData(ObjectHeader) == null && rect.contains(pt)) {
-				final int column = Columns.Values.ordinal();
-				final Text text = new Text(table, SWT.NONE);
-				@SuppressWarnings("fallthrough")
-				final Listener textListener = e -> {
-					if (e.type == SWT.FocusOut) {
-						item.setText(column, text.getText());
-						text.dispose();
-					}
-					else if (e.type == SWT.Traverse) {
-						switch (e.detail) {
-						case SWT.TRAVERSE_RETURN:
+				final var container = new Composite(table, SWT.NONE | SWT.NO_FOCUS);
+				final var layout = new GridLayout(1, false);
+				layout.marginWidth = layout.marginHeight = 0;
+				container.setLayout(layout);
+				final Text text = new Text(container, SWT.NONE);
+				text.setLayoutData(new GridData(SWT.FILL, SWT.CENTER, true, true));
+				text.setFont(Main.font);
+				text.addListener(SWT.FocusOut, __ -> container.dispose());
+				text.addListener(SWT.Traverse, e -> {
+					switch (e.detail) {
+						case SWT.TRAVERSE_RETURN -> {
 							final int objectIndex = Integer.parseUnsignedInt((String) item.getData(ObjectIndex));
 							final int objectType = Integer.parseUnsignedInt((String) item.getData(ObjectType));
 							final int pid = Integer.parseUnsignedInt(item.getText(Columns.Pid.ordinal()));
 							final var definition = getDefinition(objectType, pid).orElse(unknown);
 							writeValues(objectIndex, pid, text.getText(), -1, definition);
-							// fall through
-						case SWT.TRAVERSE_ESCAPE:
-							text.dispose();
+							container.dispose();
+							table.setFocus();
 							e.doit = false;
-						default: // nop
+						}
+						case SWT.TRAVERSE_ESCAPE, SWT.TRAVERSE_TAB_PREVIOUS, SWT.TRAVERSE_TAB_NEXT -> {
+							container.dispose();
+							table.setFocus();
+							e.doit = false;
 						}
 					}
-				};
-				text.setFont(Main.font);
-				text.addListener(SWT.FocusOut, textListener);
-				text.addListener(SWT.Traverse, textListener);
-				editor.setEditor(text, item, Columns.Values.ordinal());
+				});
+
+				editor.setEditor(container, item, Columns.Values.ordinal());
 				text.setText(item.getText(Columns.Values.ordinal()));
 				text.selectAll();
 				text.setFocus();
